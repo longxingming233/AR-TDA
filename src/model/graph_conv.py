@@ -89,13 +89,11 @@ class EntropyAwareGraphConv(MessagePassing):
         attention_score = attention_score.squeeze(-1)
         if self.fast_entropy:
             degree = scatter_add(torch.ones_like(attention_score), key, dim=0, dim_size=num_nodes)
-            mean_score = scatter_add(attention_score.detach(), key, dim=0, dim_size=num_nodes) / degree.clamp_min(1.0)
-            centered = attention_score - mean_score[key]
-            variance = scatter_add(centered.detach().square(), key, dim=0, dim_size=num_nodes) / degree.clamp_min(1.0)
-            dispersion = variance.sqrt()
+            probs = scatter_softmax(attention_score, key, dim=0, dim_size=num_nodes)
+            entropy = -scatter_add(probs * probs.clamp_min(1e-12).log(), key, dim=0, dim_size=num_nodes)
             if self.entropy_norm:
-                dispersion = dispersion / torch.log(degree.clamp_min(2.0))
-            entropy = torch.sigmoid(dispersion).masked_fill(degree < 2, 0.0)
+                entropy = entropy / torch.log(degree.clamp_min(2.0))
+            entropy = entropy.masked_fill(degree < 2, 0.0)
             return entropy
         local_max_score, _ = scatter_max(attention_score.detach(), key, dim=0, dim_size=num_nodes)
         local_max_score[local_max_score == float('-inf')] = 0.0
