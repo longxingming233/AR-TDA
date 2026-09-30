@@ -260,7 +260,7 @@ def load_multi_behavior_data(data_dir, dataset, device, batch_size, num_workers=
     relation_dict = {}
     if load_relations:
         relation_dict = _build_relation_dict(
-            data_dir, all_behaviors, n_users, n_items, device, raw_edge_dict,
+            data_dir, behaviors, n_users, n_items, device, raw_edge_dict,
         )
 
     known_positive = None
