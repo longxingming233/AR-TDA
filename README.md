@@ -43,11 +43,11 @@ from [CRGCN](https://github.com/MingshiYan/CRGCN) and Taobao from
 #### Run the paired main experiments
 
 ```bash
-python ./src/main_experiment.py --model mule --dataset taobao --seed 2026121901 --device cuda:0
-python ./src/main_experiment.py --model hgib --dataset taobao --seed 2026121901 --device cuda:0
+python ./src/main_experiment.py --model mule --dataset taobao
+python ./src/main_experiment.py --model hgib --dataset taobao
 ```
 
-Use `--dataset taobao`, `tmall` or `jdata` and repeat with seeds `2026121901`, `2026121902` and `2026121903`.
+Set `--dataset` to `taobao`, `tmall` or `jdata`.
 Each command runs both variants. Use `--variant baseline` or `--variant artda` for one run.
 Validation NDCG@10 selects the checkpoint. The AR-TDA run applies the dataset-specific readout at test time.
 
