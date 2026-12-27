@@ -27,6 +27,9 @@ class EntropyAwareGraphConv(MessagePassing):
     3) compute_entropy normalises by ln(max(d,2)) to remove the degree bias (can be disabled by entropy_norm).
     """
 
+    # Paired HGIB checkpoints apply graph weights after the selection mask.
+    prior_after_selection = False
+
     def __init__(self, in_channels, out_channels, norm_type,
                  tda_mode='soft', tda_min=0.3, tda_max=2.0,
                  entropy_norm=True, keep_min_edges=True, min_keep_ratio=0.0,
@@ -179,7 +182,8 @@ class EntropyAwareGraphConv(MessagePassing):
         if prior_edge_weight is not None:
             if prior_edge_weight.numel() != attention_score.numel():
                 raise ValueError('prior_edge_weight must align with edge_index')
-            attention_score = attention_score + torch.log(prior_edge_weight.clamp(min=1e-8))
+            if not self.prior_after_selection:
+                attention_score = attention_score + torch.log(prior_edge_weight.clamp(min=1e-8))
 
         node_entropy = None
         edge_gate = None
@@ -268,6 +272,9 @@ class EntropyAwareGraphConv(MessagePassing):
 
         if self.tda_mode != 'entropy':
             self.last_kept_edges = int(attention_score.numel())
+        elif self.prior_after_selection and prior_edge_weight is not None:
+            prior = prior_edge_weight if self.training else prior_edge_weight[mask]
+            attention_score = attention_score + torch.log(prior.clamp(min=1e-8))
         attention_score = attention_score.unsqueeze(-1)
         edge_weight = scatter_softmax(attention_score, key, dim=0, dim_size=num_nodes)
         if edge_gate is not None:

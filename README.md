@@ -40,25 +40,16 @@ from [CRGCN](https://github.com/MingshiYan/CRGCN) and Taobao from
 
 ## 🚀 Getting Started
 
-#### Train MULE + AR-TDA on the `Taobao` dataset
+#### Run the paired main experiments
+
 ```bash
-python ./src/main.py \
-    --dataset taobao --model mule \
-    --use_tda 1 --use_rega 1 \
-    --tda_mode entropy --tda_layers 3 \
-    --tda_min 0.3 --tda_max 2.0 --eg_alpha 0.3 --min_keep_ratio 0.0 \
-    --denoise_layers last1 --denoise_alpha auto --rega_blend 0.1 \
-    --entropy_norm 1 --keep_min_edges 1 --use_attn_agg 1 \
-    --experiment_protocol hgib \
-    --emb_dim 64 --gnn_layers 1 \
-    --lr 5e-4 --weight_decay 0 \
-    --batch_size 1024 --num_epochs 100 --patience 10 \
-    --topk 10 --seed 42 --device cuda:0
+python ./src/main_experiment.py --model mule --dataset taobao --seed 2026121901 --device cuda:0
+python ./src/main_experiment.py --model hgib --dataset taobao --seed 2026121901 --device cuda:0
 ```
 
-The same configuration is used for all three datasets; only `--dataset` changes. Setting
-`--use_tda 0 --use_rega 0` gives the plain backbone, and `--model hgib` switches to the HGIB
-backbone. All options are listed in `src/parser.py`.
+Use `--dataset taobao`, `tmall` or `jdata` and repeat with seeds `2026121901`, `2026121902` and `2026121903`.
+Each command runs both variants. Use `--variant baseline` or `--variant artda` for one run.
+Validation NDCG@10 selects the checkpoint. The AR-TDA run applies the dataset-specific readout at test time.
 
 ## ❤️ Acknowledgement
 
