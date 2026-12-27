@@ -12,7 +12,6 @@ from .rega import REGA
 
 
 class FinalHop(EntropyAwareGraphConv):
-    """The paired checkpoints use degree-normalized score dispersion."""
     prior_after_selection = True
 
     def compute_entropy(self, attention_score, key, num_nodes):
@@ -80,8 +79,6 @@ class PairedModel(nn.Module):
             self.threshold, self.beta = .05, 50.
             self.reg_loss, self.ce_loss = EmbLoss(), nn.CrossEntropyLoss()
             self.dropout = nn.Dropout(.1)
-            # HGIB initializes unused per-behavior linears. Preserve the RNG
-            # sequence without registering these as trainable parameters.
             unused = [layer for _ in self.total_behaviors
                       for layer in (nn.Linear(128, 64), nn.Linear(64, 1))]
             self.fusion = Fusion(64, *groups)

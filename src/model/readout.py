@@ -1,8 +1,3 @@
-"""Inference corrections of AEGD and REGA, shared by MuLe and HGIB.
-
-Inputs always belong to a single forward pass on the fitted graph. No
-parameters, saved state, new scoring pass or additional random draws.
-"""
 import torch
 from torch.nn.functional import normalize
 from torch_scatter import scatter_add
